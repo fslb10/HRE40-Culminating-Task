@@ -523,21 +523,29 @@ const assignmentSlides = [
 
 const exemplarNotes = [
   ['Names food insecurity and uses an empty plate. The message “Help stop hunger” gives a general direction.',
-   'The title, subtitle and plate with a heart introduce the topic and connect it to a campaign for Canadian teens.'],
+   'The title and empty plate set up the campaign. The subtitle names the issue and makes the audience specific: high school students in Hamilton.'],
   ['Gives a definition and two Canadian numbers. Add why this is a justice issue and what the figures can tell the reader.',
-   'Names the place, month, year and what was counted. Explains how the cost of basic needs can make food harder to afford.'],
+   'The chart shows how many visits were by children. The note explains what was counted, and the slide connects the cost of rent and bills to school lunches.'],
   ['Says a teenager arrives at school without lunch. The reason and effect are described in general terms.',
-   'Shows a fictional teen who is worried about classmates judging them. Explains how that barrier could affect focus, participation and belonging.'],
+   'The three panels follow Alex from home to lunch to class. The details show how the cost of food and fear of being judged affect their school day.'],
   ['Names Human Dignity and the Preferential Option for the Poor. Each connection stops at a general statement about giving food.',
-   'Defines both principles and applies them separately to providing support without shame and making food programs easier to access.'],
+   'Human Dignity explains why a program should protect students’ privacy. The Preferential Option for the Poor explains why the program should be free and easy to reach.'],
   ['Names Matthew 25, Catechism paragraph 2447 and ethics. The connections say that helping is good.',
-   'Connects Matthew 25 and CCC 2447 to practical care. Applies ethics to a school food program that protects students’ privacy.'],
+   'Matthew 25 explains why the classmate’s needs matter. CCC 2447 gives a concrete response. The two possible choices show how conscience guides what someone does at lunch.'],
   ['The poster asks people to donate food. The explanation says the student wants to help.',
-   'The empty plate and heart carry a message about hunger and dignity. The explanation shows why the symbols matter to the teen audience.'],
+   'The poster uses an empty plate and a short headline students can see from across the hall. It also tells them where to ask about free snacks.'],
   ['Names Hamilton Food Share and suggests a donation or food drive. More detail would show how to begin.',
-   'Explains who Hamilton Food Share supplies and gives teens and schools specific ways to respond to food insecurity and stigma.'],
+   'Names what Hamilton Food Share actually does. The two teen actions name who can help get them started, and the school action explains how to offer food privately.'],
   ['Names several sources. A reader would need more details to find the exact pages and passages.',
-   'Gives source names, page titles, references and visual credits. Use the current source-bank links when you do your own research.']
+   'Lists the report, organization, course sources and visual credits. The links below let you find the sources used in the example.']
+];
+
+const exemplarSources = [
+  ['Food Banks Canada · HungerCount 2026',links.hunger[1]],
+  ['Hamilton Food Share · How We Help','https://hamiltonfoodshare.org/how-we-help'],
+  links.cst,
+  ['Matthew 25:35 to 40 · NRSV Catholic Edition',researchSources.matt25.url],
+  ['Catechism paragraph 2447 · Love for the Poor',researchSources.cccPoor.url]
 ];
 
 let exemplarSlide = 0;
@@ -576,11 +584,12 @@ function exemplarPair(index) {
     const level = i===0?1:4;
     const path = `./assets/exemplars/level-${level}-slide-${String(index+1).padStart(2,'0')}.webp`;
     const label = `Level ${level}, Slide ${index+1}: ${slides[index].name}`;
-    return `<article class="exemplar-card"><h3>Level ${level}</h3>
+    return `<article class="exemplar-card"><h3>Level ${level}${level===4?' · No Empty Plates':''}</h3>
       <a href="${path}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size ${esc(label)}">
         <img src="${path}" width="1440" height="810" loading="lazy" alt="${esc(label)}">
       </a>
       <p>${esc(note)}</p>
+      ${level===4 && index===7?`<details><summary>Open the sources from this slide</summary><ul class="resources">${exemplarSources.map(([title,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('')}</ul></details>`:''}
     </article>`;
   }).join('');
 }
