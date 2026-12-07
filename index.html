@@ -522,27 +522,32 @@ const assignmentSlides = [
 ];
 
 const exemplarNotes = [
-  ['Names food insecurity and uses an empty plate. The message “Help stop hunger” gives a general direction.',
-   'The title and empty plate set up the campaign. The subtitle names the issue and makes the audience specific: high school students in Hamilton.'],
+  ['Names food insecurity in Canada and shows a food donations box. The message “Help stop hunger” gives a general direction.',
+   'The title “Everyone Deserves a Seat at the Table” connects the issue to belonging. The subtitle identifies Canadian teenagers as the audience.'],
   ['Gives a definition and two Canadian numbers. Add why this is a justice issue and what the figures can tell the reader.',
-   'The chart shows how many visits were by children. The note explains what was counted, and the slide connects the cost of rent and bills to school lunches.'],
+   'Names the month, year and what was counted. It also explains how rising costs can force families to choose between housing and food.'],
   ['Says a teenager arrives at school without lunch. The reason and effect are described in general terms.',
-   'The three panels follow Alex from home to lunch to class. The details show how the cost of food and fear of being judged affect their school day.'],
+   'Shows how Alex’s situation, fear of being judged and difficulty focusing at school are connected.'],
   ['Names Human Dignity and the Preferential Option for the Poor. Each connection stops at a general statement about giving food.',
-   'Human Dignity explains why a program should protect students’ privacy. The Preferential Option for the Poor explains why the program should be free and easy to reach.'],
+   'Defines both principles. Human Dignity explains why support should be offered without shame. The Preferential Option for the Poor explains why accessible food programs deserve priority.'],
   ['Names Matthew 25, Catechism paragraph 2447 and ethics. The connections say that helping is good.',
-   'Matthew 25 explains why the classmate’s needs matter. CCC 2447 gives a concrete response. The two possible choices show how conscience guides what someone does at lunch.'],
+   'Connects Matthew 25 to serving Christ by feeding others, CCC 2447 to practical help and ethics to a school food program that protects privacy.'],
   ['The poster asks people to donate food. The explanation says the student wants to help.',
-   'The poster uses an empty plate and a short headline students can see from across the hall. It also tells them where to ask about free snacks.'],
+   'Explains the meaning of the plate and heart. The message asks teens to support food access while treating people with dignity.'],
   ['Names Hamilton Food Share and suggests a donation or food drive. More detail would show how to begin.',
-   'Names what Hamilton Food Share actually does. The two teen actions name who can help get them started, and the school action explains how to offer food privately.'],
+   'Explains how Hamilton Food Share helps. Teens can challenge shaming comments and volunteer, and schools can offer food discreetly to anyone who needs it.'],
   ['Names several sources. A reader would need more details to find the exact pages and passages.',
    'Lists the report, organization, course sources and visual credits. The links below let you find the sources used in the example.']
 ];
 
+const exemplarSizes = {
+  1:[[742,542],[745,541],[742,505],[745,506],[747,539],[748,539],[747,503],[747,503]],
+  4:[[751,515],[752,515],[750,516],[753,516],[746,512],[746,513],[746,530],[746,530]]
+};
+
 const exemplarSources = [
   ['Food Banks Canada · HungerCount 2026',links.hunger[1]],
-  ['Hamilton Food Share · How We Help','https://hamiltonfoodshare.org/how-we-help'],
+  ['Hamilton Food Share · About Us','https://hamiltonfoodshare.org/about'],
   links.cst,
   ['Matthew 25:35 to 40 · NRSV Catholic Edition',researchSources.matt25.url],
   ['Catechism paragraph 2447 · Love for the Poor',researchSources.cccPoor.url]
@@ -584,9 +589,10 @@ function exemplarPair(index) {
     const level = i===0?1:4;
     const path = `./assets/exemplars/level-${level}-slide-${String(index+1).padStart(2,'0')}.webp`;
     const label = `Level ${level}, Slide ${index+1}: ${slides[index].name}`;
-    return `<article class="exemplar-card"><h3>Level ${level}${level===4?' · No Empty Plates':''}</h3>
+    const [width,height] = exemplarSizes[level][index];
+    return `<article class="exemplar-card"><h3>Level ${level}</h3>
       <a href="${path}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size ${esc(label)}">
-        <img src="${path}" width="1440" height="810" loading="lazy" alt="${esc(label)}">
+        <img src="${path}" width="${width}" height="${height}" loading="lazy" alt="${esc(label)}">
       </a>
       <p>${esc(note)}</p>
       ${level===4 && index===7?`<details><summary>Open the sources from this slide</summary><ul class="resources">${exemplarSources.map(([title,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('')}</ul></details>`:''}
@@ -607,6 +613,9 @@ function renderExemplars() {
     </div>
     <p class="exemplar-status" id="exemplar-status" role="status">Slide ${exemplarSlide+1} of 8. Select either image to open it full size.</p>
     <div class="exemplar-pair" id="exemplar-pair">${exemplarPair(exemplarSlide)}</div>
+    <details><summary>Open the full exemplar sheets</summary><ul class="resources">
+      ${[1,4].flatMap(level=>[1,5].map(first=>`<li><a href="./assets/exemplars/level-${level}-slides-${first}-${first+3}.webp" target="_blank" rel="noopener noreferrer">Level ${level} · Slides ${first} to ${first+3}</a></li>`)).join('')}
+    </ul></details>
   </section>`;
 }
 
@@ -1237,7 +1246,10 @@ document.addEventListener('click', event => {
   if (Object.hasOwn(handlers,button.dataset.action)) handlers[button.dataset.action]();
 });
 window.addEventListener('beforeprint',prepareRecord);
+const openExemplars = location.hash==='#exemplars';
+if (openExemplars) state.step = 0;
 render();
+if (openExemplars) $('exemplars').scrollIntoView();
 
 </script>
 </body>
