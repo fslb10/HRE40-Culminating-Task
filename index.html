@@ -530,13 +530,13 @@ const assignmentSlides = [
 const exemplarAnalysis = [
   {
     focus:'Communication',
-    low:'The title gives the topic and place. “A presentation about hunger” gives no specific teen audience or campaign message, and the empty plate only signals the topic.',
-    high:'The title and plate both communicate belonging. The subtitle names the issue and the next line identifies Hamilton high school students as the intended audience.'
+    low:'The title and food donation photo make the issue clear. “A presentation about hunger” gives no specific teen audience or campaign message.',
+    high:'“Everyone Deserves a Seat at the Table” gives the campaign a message about belonging. The subtitle names food insecurity and identifies Hamilton high school students as the audience.'
   },
   {
     focus:'Knowledge and Understanding · Thinking and Inquiry',
-    low:'The slide identifies a relevant number and names the organization, but leaves out when the visits happened. “Food is important” gives a reason to care without explaining what makes access unfair.',
-    high:'The slide says what was counted, where and when. It distinguishes visits from people and explains how rent and bills can limit what a teen brings for lunch.'
+    low:'The slide identifies a relevant number and names the organization. It leaves out when the visits happened and gives no explanation of what makes access to food unfair.',
+    high:'The slide dates the statistic and explains that visits can include the same person more than once. It connects rent and bills to what families can afford for school lunches.'
   },
   {
     focus:'Application · Thinking and Inquiry',
@@ -555,18 +555,18 @@ const exemplarAnalysis = [
   },
   {
     focus:'Communication · Application',
-    low:'There is an original poster with an image and a call to act. “Donate food” leaves the teens to work out what to do next. The explanation says what the plate shows without explaining why it suits this audience.',
-    high:'The plate and headline carry the same idea of belonging. The call to action names Student Council and a specific change teens can help make. The chart and teen sequence on earlier slides bring the presentation to at least three purposeful visuals.'
+    low:'The poster uses a food box and a clear headline. “Donate food” leaves teens to work out where to go or who to ask. The caption describes the image without explaining why it would connect with this audience.',
+    high:'The empty plate and heart tie hunger to dignity. The poster gives students a specific first step and tells them who to ask. The photos on the cover and teen slide also help tell the campaign’s story.'
   },
   {
     focus:'Application',
     low:'A real organization and possible responses are mentioned. The slide gives only one teen action and leaves the teen and school without clear first steps. It gives no source for the organization’s role.',
-    high:'The slide explains and cites what the organization does. Each of the two teen actions has a person or group to approach. The school’s snack station has a place, time and a way to protect privacy.'
+    high:'The slide explains and cites what the organization does. The two teen actions name a club adviser and Student Council as starting points. The school action offers free snacks at lunch with no sign-up, which helps protect privacy.'
   },
   {
     focus:'Communication',
-    low:'Several sources are named, and the slide says who made the pictures. Most entries lack the details a reader needs to find the exact report, organization page, Bible passage or Catechism section.',
-    high:'The slide gives titles, a report year, direct links and exact Scripture and Catechism references. It also identifies the original visuals by slide number. Readers can trace the key evidence and faith connections.'
+    low:'The slide names several sources, but most entries omit the exact title, date or verse range. “Made by me” gives a general picture credit without identifying individual visuals.',
+    high:'The slide gives report and page titles, a report year, the Bible translation and verse range, and the Catechism section and paragraph. The gallery links below take readers to the sources and credit the classroom artwork.'
   }
 ];
 
@@ -577,6 +577,11 @@ const exemplarSources = [
   ['Matthew 25:35 to 40 · NRSV Catholic Edition',researchSources.matt25.url],
   ['Catechism paragraph 2447 · Love for the Poor',researchSources.cccPoor.url]
 ];
+
+const exemplarSizes = {
+  1:[[753,455],[754,455],[753,451],[754,451],[751,460],[750,459],[751,460],[751,461]],
+  4:[[754,455],[753,455],[754,484],[753,484],[746,459],[744,459],[746,458],[744,458]]
+};
 
 let exemplarSlide = 0;
 
@@ -614,12 +619,13 @@ function exemplarPair(index) {
   const cards = [[1,low],[4,high]].map(([level,note])=>{
     const path = `./assets/exemplars/level-${level}-slide-${String(index+1).padStart(2,'0')}.webp`;
     const label = `Level ${level}, Slide ${index+1}: ${slides[index].name}`;
+    const [width,height] = exemplarSizes[level][index];
     return `<article class="exemplar-card"><h3>Level ${level}</h3>
       <a href="${path}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size ${esc(label)}">
-        <img src="${path}" width="1280" height="720" loading="lazy" alt="${esc(label)}">
+        <img src="${path}" width="${width}" height="${height}" loading="lazy" alt="${esc(label)}">
       </a>
       <div class="exemplar-comment"><h4>Why this shows Level ${level}</h4><p>${esc(note)}</p></div>
-      ${level===4 && index===7?`<details><summary>Open the sources from this slide</summary><ul class="resources">${exemplarSources.map(([title,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('')}</ul></details>`:''}
+      ${level===4 && index===7?`<details><summary>Open the sources from this slide</summary><ul class="resources">${exemplarSources.map(([title,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('')}</ul><p><strong>Visual credit</strong> · AI-generated classroom exemplar images on Slides 1 to 8 of both sets.</p></details>`:''}
     </article>`;
   }).join('');
   return `<div class="exemplar-criterion">
@@ -631,7 +637,7 @@ function exemplarPair(index) {
 function renderExemplars() {
   return `<section id="exemplars" class="panel guide-section" aria-labelledby="exemplar-heading">
     <h2 id="exemplar-heading">Compare Level 1 and Level 4 exemplars</h2>
-    <p>Both presentations use the same topic and a similar design. Compare how each one meets the slide requirement. Your teacher uses the rubric to assess your whole presentation.</p>
+    <p>Both presentations explore food insecurity in Canada. Compare how each one meets the slide requirement. Your teacher uses the rubric to assess your whole presentation.</p>
     <div class="exemplar-controls">
       <div class="field"><label for="exemplar-slide">Choose a slide to compare</label><select id="exemplar-slide">
         ${slides.map((slide,i)=>`<option value="${i}" ${i===exemplarSlide?'selected':''}>${i+1}. ${esc(slide.name)}</option>`).join('')}
