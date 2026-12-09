@@ -52,6 +52,12 @@
 .exemplar-card a{display:block;margin:.45rem 0;border:1px solid var(--line);border-radius:5px}
 .exemplar-card img{display:block;width:100%;height:auto;border-radius:4px}
 .exemplar-card p{font-size:.91rem}
+.exemplar-criterion{margin:.65rem 0;padding:.6rem .75rem;background:#eaf2e8;border-radius:8px}
+.exemplar-criterion p{font-size:.9rem;margin:.15rem 0 0}
+.exemplar-criterion .exemplar-focus{font-size:.82rem;color:var(--muted);margin-top:.25rem}
+.exemplar-comment h4{margin:.55rem 0 .2rem;font-size:.91rem}
+.exemplar-card>a{border:1px solid var(--line)}
+.exemplar-card .resources a{border:0}
 .details-panel{display:grid;gap:1rem;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .storage-note{padding:.9rem;border-radius:10px;align-self:start}.storage-note p{margin-top:.4rem;font-size:.92rem}
 @media(max-width:620px){.exemplar-pair,.assessment-cards,.details-panel{grid-template-columns:1fr}.student-landing .hero-emblem{display:none}.student-landing.hero.landing{grid-template-columns:1fr}}
@@ -521,33 +527,52 @@ const assignmentSlides = [
   'List the sources you used and credit borrowed visuals.'
 ];
 
-const exemplarNotes = [
-  ['Names food insecurity in Canada and shows a food donations box. The message “Help stop hunger” gives a general direction.',
-   'The title “Everyone Deserves a Seat at the Table” connects the issue to belonging. The subtitle identifies Canadian teenagers as the audience.'],
-  ['Gives a definition and two Canadian numbers. Add why this is a justice issue and what the figures can tell the reader.',
-   'Names the month, year and what was counted. It also explains how rising costs can force families to choose between housing and food.'],
-  ['Says a teenager arrives at school without lunch. The reason and effect are described in general terms.',
-   'Shows how Alex’s situation, fear of being judged and difficulty focusing at school are connected.'],
-  ['Names Human Dignity and the Preferential Option for the Poor. Each connection stops at a general statement about giving food.',
-   'Defines both principles. Human Dignity explains why support should be offered without shame. The Preferential Option for the Poor explains why accessible food programs deserve priority.'],
-  ['Names Matthew 25, Catechism paragraph 2447 and ethics. The connections say that helping is good.',
-   'Connects Matthew 25 to serving Christ by feeding others, CCC 2447 to practical help and ethics to a school food program that protects privacy.'],
-  ['The poster asks people to donate food. The explanation says the student wants to help.',
-   'Explains the meaning of the plate and heart. The message asks teens to support food access while treating people with dignity.'],
-  ['Names Hamilton Food Share and suggests a donation or food drive. More detail would show how to begin.',
-   'Explains how Hamilton Food Share helps. Teens can challenge shaming comments and volunteer, and schools can offer food discreetly to anyone who needs it.'],
-  ['Names several sources. A reader would need more details to find the exact pages and passages.',
-   'Lists the report, organization, course sources and visual credits. The links below let you find the sources used in the example.']
+const exemplarAnalysis = [
+  {
+    focus:'Communication',
+    low:'The title gives the topic and place. “A presentation about hunger” gives no specific teen audience or campaign message, and the empty plate only signals the topic.',
+    high:'The title and plate both communicate belonging. The subtitle names the issue and the next line identifies Hamilton high school students as the intended audience.'
+  },
+  {
+    focus:'Knowledge and Understanding · Thinking and Inquiry',
+    low:'The slide identifies a relevant number and names the organization, but leaves out when the visits happened. “Food is important” gives a reason to care without explaining what makes access unfair.',
+    high:'The slide says what was counted, where and when. It distinguishes visits from people and explains how rent and bills can limit what a teen brings for lunch.'
+  },
+  {
+    focus:'Application · Thinking and Inquiry',
+    low:'The fictional teen is named and feels hungry. “School is harder” leaves out the barrier and what changes for Alex in a particular class or situation.',
+    high:'The teen’s situation follows from the earlier explanation about rent. The lunchroom scene identifies fear of embarrassment as a barrier, and missing classroom instructions is a believable consequence.'
+  },
+  {
+    focus:'Knowledge and Understanding · Application',
+    low:'Both teachings are named and partly defined. The two responses are general and the slide leaves the reader to figure out what each teaching would change for Alex.',
+    high:'Both teachings are explained in the student’s words. Human Dignity leads to private access. The Preferential Option for the Poor leads to free food at the time students need it.'
+  },
+  {
+    focus:'Knowledge and Understanding · Thinking and Inquiry',
+    low:'The slide identifies Scripture, a Catechism paragraph and a class topic. It stays at the level of “helping is right” and gives no specific decision. The Scripture reference stops at the chapter.',
+    high:'The verse range and Catechism paragraph can be found again. The slide explains how Scripture gives a reason to care, how the works of mercy lead to service and how conscience shapes a response when someone makes a joke.'
+  },
+  {
+    focus:'Communication · Application',
+    low:'There is an original poster with an image and a call to act. “Donate food” leaves the teens to work out what to do next. The explanation says what the plate shows without explaining why it suits this audience.',
+    high:'The plate and headline carry the same idea of belonging. The call to action names Student Council and a specific change teens can help make. The chart and teen sequence on earlier slides bring the presentation to at least three purposeful visuals.'
+  },
+  {
+    focus:'Application',
+    low:'A real organization and possible responses are mentioned. The slide gives only one teen action and leaves the teen and school without clear first steps. It gives no source for the organization’s role.',
+    high:'The slide explains and cites what the organization does. Each of the two teen actions has a person or group to approach. The school’s snack station has a place, time and a way to protect privacy.'
+  },
+  {
+    focus:'Communication',
+    low:'Several sources are named, and the slide says who made the pictures. Most entries lack the details a reader needs to find the exact report, organization page, Bible passage or Catechism section.',
+    high:'The slide gives titles, a report year, direct links and exact Scripture and Catechism references. It also identifies the original visuals by slide number. Readers can trace the key evidence and faith connections.'
+  }
 ];
-
-const exemplarSizes = {
-  1:[[742,542],[745,541],[742,505],[745,506],[747,539],[748,539],[747,503],[747,503]],
-  4:[[751,515],[752,515],[750,516],[753,516],[746,512],[746,513],[746,530],[746,530]]
-};
 
 const exemplarSources = [
   ['Food Banks Canada · HungerCount 2026',links.hunger[1]],
-  ['Hamilton Food Share · About Us','https://hamiltonfoodshare.org/about'],
+  ['Hamilton Food Share · How We Help','https://hamiltonfoodshare.org/how-we-help'],
   links.cst,
   ['Matthew 25:35 to 40 · NRSV Catholic Edition',researchSources.matt25.url],
   ['Catechism paragraph 2447 · Love for the Poor',researchSources.cccPoor.url]
@@ -585,25 +610,28 @@ function renderAssessment() {
 }
 
 function exemplarPair(index) {
-  return exemplarNotes[index].map((note,i)=>{
-    const level = i===0?1:4;
+  const {focus,low,high} = exemplarAnalysis[index];
+  const cards = [[1,low],[4,high]].map(([level,note])=>{
     const path = `./assets/exemplars/level-${level}-slide-${String(index+1).padStart(2,'0')}.webp`;
     const label = `Level ${level}, Slide ${index+1}: ${slides[index].name}`;
-    const [width,height] = exemplarSizes[level][index];
     return `<article class="exemplar-card"><h3>Level ${level}</h3>
       <a href="${path}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size ${esc(label)}">
-        <img src="${path}" width="${width}" height="${height}" loading="lazy" alt="${esc(label)}">
+        <img src="${path}" width="1280" height="720" loading="lazy" alt="${esc(label)}">
       </a>
-      <p>${esc(note)}</p>
+      <div class="exemplar-comment"><h4>Why this shows Level ${level}</h4><p>${esc(note)}</p></div>
       ${level===4 && index===7?`<details><summary>Open the sources from this slide</summary><ul class="resources">${exemplarSources.map(([title,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('')}</ul></details>`:''}
     </article>`;
   }).join('');
+  return `<div class="exemplar-criterion">
+    <h3>What this slide needs</h3><p>${esc(assignmentSlides[index])}</p>
+    <p class="exemplar-focus"><strong>Rubric focus</strong> · ${esc(focus)}</p>
+  </div><div class="exemplar-pair">${cards}</div>`;
 }
 
 function renderExemplars() {
   return `<section id="exemplars" class="panel guide-section" aria-labelledby="exemplar-heading">
     <h2 id="exemplar-heading">Compare Level 1 and Level 4 exemplars</h2>
-    <p>Both sample presentations are about food insecurity in Canada. Compare the same slide at both levels to see how specific details and clear explanations strengthen the work. Apply those ideas to your own topic.</p>
+    <p>Both presentations use the same topic and a similar design. Compare how each one meets the slide requirement. Your teacher uses the rubric to assess your whole presentation.</p>
     <div class="exemplar-controls">
       <div class="field"><label for="exemplar-slide">Choose a slide to compare</label><select id="exemplar-slide">
         ${slides.map((slide,i)=>`<option value="${i}" ${i===exemplarSlide?'selected':''}>${i+1}. ${esc(slide.name)}</option>`).join('')}
@@ -612,7 +640,7 @@ function renderExemplars() {
       <button type="button" class="btn" data-exemplar-offset="1" ${exemplarSlide===slides.length-1?'disabled':''}>Next slide</button></div>
     </div>
     <p class="exemplar-status" id="exemplar-status" role="status">Slide ${exemplarSlide+1} of 8. Select either image to open it full size.</p>
-    <div class="exemplar-pair" id="exemplar-pair">${exemplarPair(exemplarSlide)}</div>
+    <div id="exemplar-pair">${exemplarPair(exemplarSlide)}</div>
     <details><summary>Open the full exemplar sheets</summary><ul class="resources">
       ${[1,4].flatMap(level=>[1,5].map(first=>`<li><a href="./assets/exemplars/level-${level}-slides-${first}-${first+3}.webp" target="_blank" rel="noopener noreferrer">Level ${level} · Slides ${first} to ${first+3}</a></li>`)).join('')}
     </ul></details>
