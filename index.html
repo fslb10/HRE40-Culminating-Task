@@ -60,22 +60,31 @@
 .exemplar-card .resources a{border:0}
 .details-panel{display:grid;gap:1rem;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .storage-note{padding:.9rem;border-radius:10px;align-self:start}.storage-note p{margin-top:.4rem;font-size:.92rem}
-.walkthrough-dialog{width:min(720px,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);color:var(--ink);box-shadow:0 16px 44px #132e2940}
+.walkthrough-dialog{width:min(1100px,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);color:var(--ink);box-shadow:0 16px 44px #132e2940}
+.walkthrough-dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
 .walkthrough-dialog,.tools-grid{overflow-wrap:anywhere}
 .walkthrough-dialog::backdrop{background:#142e29a0}
 .walkthrough-dialog [hidden]{display:none}
 .walkthrough-header{display:flex;justify-content:space-between;gap:.7rem;align-items:start}
 .walkthrough-progress{color:var(--muted);font-size:.85rem}
 .walkthrough-dialog .field{margin-top:.7rem}
-.walkthrough-dialog .tip-list{font-size:.96rem}
-.walkthrough-dialog .tip-list li+li{margin-top:.52rem}
-#walkthrough-body{margin-top:1rem}
+#walkthrough-body{margin-top:1rem;overflow:auto;min-height:0;padding:.15rem .3rem .35rem 0}
 #walkthrough-step-title{font-size:1.22rem;margin-bottom:.45rem}
+.walkthrough-hint{font-size:.88rem;color:var(--muted)}
+.walkthrough-screen{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(225px,1fr);gap:1rem;align-items:start;margin-top:1rem}
+.walkthrough-dialog figure{margin:0;min-width:0;width:fit-content;max-width:100%}
+.walkthrough-screenshot,.walkthrough-pdf a{display:block;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg)}
+.walkthrough-screenshot img,.walkthrough-pdf img{display:block;max-width:100%;height:auto}
+.walkthrough-directions{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.walkthrough-directions li{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:.5rem;align-items:start;font-size:.92rem;line-height:1.48}
+.walkthrough-directions li span{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--deep);border:2px solid #f4d386;color:#fff;font-size:.79rem;font-weight:800}
+.walkthrough-pdf{max-width:34rem;padding-top:.6rem}
 .walkthrough-submissions{background:#edf5ed;border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;margin:.65rem 0 .85rem}
 .walkthrough-submissions h4{margin:.1rem 0 .35rem}
 .submission-files{padding-left:1.2rem;margin:.3rem 0;display:grid;gap:.45rem;font-size:.92rem}
 .submission-files p{margin:0}
 .walkthrough-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.85rem;padding-top:.8rem;border-top:1px solid var(--line)}
+@media(max-width:650px){.walkthrough-screen{grid-template-columns:1fr;gap:.65rem}.walkthrough-dialog{padding:.7rem}.walkthrough-footer{margin-top:.5rem;padding-top:.5rem}}
 @media(max-width:620px){.exemplar-pair,.assessment-cards,.details-panel{grid-template-columns:1fr}.student-landing .hero-emblem{display:none}.student-landing.hero.landing{grid-template-columns:1fr}}
 @media print{@page{size:letter;margin:16mm}body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}.topbar,.shell,.skip,dialog{display:none!important}.print-only{display:block}.print-only h1{font-size:24pt;margin-bottom:6pt}.print-only h2{font-size:14pt;margin:12pt 0 4pt;border-bottom:1px solid #888;break-after:avoid}.print-only h3,.print-only dt{font-weight:bold;break-after:avoid}.print-only dd{margin:0 0 6pt;white-space:pre-wrap;overflow-wrap:anywhere}.print-only p,.print-only li{overflow-wrap:anywhere}.print-only li{margin-bottom:3pt}.print-only .record-item{break-inside:avoid}.print-only a{color:black;text-decoration:none}}
 </style>
@@ -575,55 +584,119 @@ function renderSubmissionFiles() {
 const walkthroughSteps = [
   {
     title:'Set up your planner',
-    actions:[
-      'In “Start here,” read “Your assignment” and “How you’ll be assessed.” Under “Exemplars,” pick a slide number to compare the Level 1 and Level 4 examples.',
-      'In “Start your planner,” type your name, select your class period and choose PowerPoint or Canva.',
-      'Keep using this browser to continue your work. If you need to switch devices, use “Save & print” to download a backup, then choose “Restore backup” on the other device.'
-    ],
+    screens:[{
+      image:'setup',
+      alt:'The Start your planner form with numbered callouts on Name, the two menus and Explore topics.',
+      actions:[
+        'Type your name in “Name.” It will appear on your planning PDF.',
+        'Select your class period and choose the tool you will use to build the presentation.',
+        'Select “Explore topics.”'
+      ]
+    }],
+    note:'You’ll use this website for your rough work. Build the finished slides in PowerPoint or Canva. To see an example, open “Exemplars” in “Start here.”',
     stage:0, anchor:'project-details-heading', button:'Open planner details'
   },
   {
     title:'Choose one topic',
-    actions:[
-      'Open “Choose a topic.” Search by keyword or use “Filter by issue.” Read the question under each topic to see what you could focus on.',
-      'Choose one Canadian issue you can explain using a recent example and connect to teenagers. Use the question under your topic to guide your research.',
-      'Select “Choose topic” on the card. The planner will open “Research and sources” and show a source bank for your choice.'
-    ],
+    screens:[{
+      image:'topic',
+      alt:'Topic search and filter above a Food bank demand and teens topic card. The card’s question and Choose topic button are marked.',
+      actions:[
+        'Search by keyword or choose a category under “Filter by issue.”',
+        'Read the question on a topic card. Pick one issue you can explain through a recent Canadian example that affects teenagers.',
+        'Select “Choose topic.” The planner will open “Research and sources” and show sources for your topic.'
+      ]
+    }],
     stage:1, button:'Open topic choices'
   },
   {
     title:'Find and log your evidence',
-    actions:[
-      'In “Research and sources,” start with “Evidence and context” in your source bank. Open a source and find one dated fact that helps answer your topic question.',
-      'Select “Log this source” or “+ Add a source.” Record the title and publisher, direct link, date and what you learned in your own words. Complete at least one entry for a dated Canadian source.',
-      'Keep track of where you found the organization, Scripture and Church teaching you use. You will need those details for your references on Slide 8.'
+    screens:[
+      {
+        image:'source-bank',
+        alt:'Under Evidence and context in the Source bank, the HungerCount report link and its Log this source button have callouts.',
+        actions:[
+          'In “Evidence and context,” open a source. Find one dated fact that helps answer your topic question.',
+          'Select “Log this source” for that source. If you found your own, choose “+ Add a source” below the source log.'
+        ]
+      },
+      {
+        image:'source-log',
+        alt:'A completed source entry showing its title and publisher, a direct link, a year and a note about the evidence.',
+        actions:[
+          'Check that “Title and publisher” and “Source link” identify the exact page you used.',
+          'Enter the publication date or year.',
+          'In “What you learned,” write the evidence in your own words. Complete at least one entry for a dated Canadian source before choosing “Plan slide 1.”'
+        ]
+      }
     ],
+    note:'Keep the links or exact references for the organization, Scripture and Church teaching you use. You’ll need them on Slide 8.',
     stage:2, button:'Open research and sources'
   },
   {
     title:'Plan and build all eight slides',
-    actions:[
-      'Under “Slide planner,” open “Cover” and work through to “References.” Fill in each field under “Write your rough notes” using short notes in your own words.',
-      'Compare your notes with “Check your rough plan.” Tick each item your notes include, then choose “Next slide.”',
-      'Open PowerPoint or Canva separately. Use “Put it on the slide” to turn each plan into a finished slide. Create your original campaign piece and include at least three meaningful visuals across the deck, counting that piece.'
-    ],
+    screens:[{
+      image:'slide-planner',
+      alt:'The Cover slide planner marks Write your rough notes, Put it on the slide, Check your rough plan and Next slide.',
+      actions:[
+        'Fill in “Write your rough notes” using short answers in your own words.',
+        'Use “Put it on the slide” to build this slide in your separate PowerPoint or Canva presentation.',
+        'Under “Check your rough plan,” tick each item once your notes include it.',
+        'Select “Next slide.” Follow the same process from “Cover” through “References.”'
+      ]
+    }],
+    note:'Include an original campaign piece and at least three meaningful visuals across the finished presentation, counting your campaign piece.',
     stage:3, button:'Open Slide 1'
   },
   {
     title:'Check your plan and presentation',
-    actions:[
-      'Open “Final check.” Look under “Requirements.” Select “Open” beside any item marked “To do” and complete the missing work.',
-      'Open the eight slides you built in PowerPoint or Canva. Use “Check your finished PowerPoint or Canva” to review what your teacher will see.',
-      'Check that Slide 8 lists each source you used and credits any visuals you borrowed. Use the rubric and the Level 4 exemplars if a connection or action still feels too general.'
+    screens:[
+      {
+        image:'final-check',
+        alt:'Under Requirements, the Open button beside an unfinished slide is marked.',
+        actions:['In “Requirements,” look for “To do.” Select “Open” beside an unfinished item, fill in what is missing, then return to “Final check.”']
+      },
+      {
+        image:'presentation-check',
+        alt:'The checklist under Check your finished PowerPoint or Canva is marked.',
+        actions:['Open your finished PowerPoint or Canva presentation. Go through “Check your finished PowerPoint or Canva” and verify each item.']
+      }
     ],
+    note:'Check that the finished deck has all eight slides and that Slide 8 lists your evidence sources, faith references and credits for any borrowed visuals.',
     stage:11, button:'Open final check'
   },
   {
     title:'Save and submit both items',
-    actions:submissionSteps,
+    screens:[{
+      image:'save-print',
+      alt:'The Save and print page marks Print or save PDF and the two required items, the planning PDF and the finished presentation.',
+      actions:[
+        'Open “Save & print,” then select “Print or save PDF.” In the print window, choose “Save as PDF” or “Microsoft Print to PDF.”',
+        'Save your planning PDF as LastName_FaithInAction_Planning.pdf, using your own last name. Open the file and check that your name, source log and all eight slide plans appear.',
+        'Open the Faith in Action culminating task dropbox in the LMS. Add the planning PDF and your finished eight-slide PowerPoint or Canva presentation. Check both items, submit, then look for the submission confirmation.'
+      ]
+    }],
+    note:'Follow the dropbox directions for your Canva submission. If you submit a viewing link, check that your teacher can open it. Keep the JSON backup for restoring your planner.',
     stage:12, button:'Open Save & print'
   }
 ];
+
+function renderWalkthroughScreens(screens) {
+  let first = 1;
+  return screens.map(({image,alt,actions})=>{
+    const path = `./assets/walkthrough/${image}.webp`;
+    const start = first;
+    first += actions.length;
+    return `<div class="walkthrough-screen">
+      <figure><a class="walkthrough-screenshot" href="${path}" target="_blank" rel="noopener noreferrer">
+        <img src="${path}" alt="${esc(alt)}">
+      </a></figure>
+      <ol class="walkthrough-directions" start="${start}">
+        ${actions.map((text,index)=>`<li><span aria-hidden="true">${start+index}</span><p>${esc(text)}</p></li>`).join('')}
+      </ol>
+    </div>`;
+  }).join('');
+}
 
 let walkthroughPage = 0;
 
@@ -633,13 +706,18 @@ function renderWalkthrough() {
   $('walkthrough-progress').textContent = `Step ${walkthroughPage+1} of ${walkthroughSteps.length}`;
   $('walkthrough-select').value = String(walkthroughPage);
   $('walkthrough-body').innerHTML = `<h3 id="walkthrough-step-title" tabindex="-1">${esc(step.title)}</h3>
-    ${walkthroughPage===0||last?`<div class="walkthrough-submissions"><h4>Submit these two items in the LMS</h4>${renderSubmissionFiles()}</div>`:''}
-    ${tipList(step.actions)}
+    <p class="walkthrough-hint">Match the numbers on the screenshots to the directions. Select an image to open it full size.</p>
+    ${renderWalkthroughScreens(step.screens)}
+    ${step.note?`<p class="callout">${esc(step.note)}</p>`:''}
     ${walkthroughPage===3?`<details><summary>See what goes on each of the eight slides</summary>
       <ol class="assignment-steps">${assignmentSlides.map((text,index)=>`<li><strong>${esc(slides[index].name)}.</strong> ${esc(text)}</li>`).join('')}</ol>
     </details>`:''}
-    ${last?'<p class="callout">Keep the JSON backup for restoring your notes. Hand in the planning PDF and your presentation.</p>':''}
+    ${last?`<div class="walkthrough-submissions"><h4>Submit these two items in the LMS</h4>${renderSubmissionFiles()}</div>
+      <details><summary>See a sample of the planning PDF</summary>
+        <figure class="walkthrough-pdf"><a href="./assets/walkthrough/planning-pdf.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/walkthrough/planning-pdf.webp" alt="First page of a sample planning PDF showing the name, topic, source log and first slide plan." loading="lazy"></a></figure>
+      </details>`:''}
     <div class="buttons subheading"><button class="btn" type="button" data-walkthrough-go>${esc(step.button)}</button></div>`;
+  $('walkthrough-body').scrollTop = 0;
   $('walkthrough-back').disabled = walkthroughPage===0;
   $('walkthrough-next').hidden = last;
   $('walkthrough-done').hidden = !last;
