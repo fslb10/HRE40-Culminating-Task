@@ -60,6 +60,22 @@
 .exemplar-card .resources a{border:0}
 .details-panel{display:grid;gap:1rem;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .storage-note{padding:.9rem;border-radius:10px;align-self:start}.storage-note p{margin-top:.4rem;font-size:.92rem}
+.walkthrough-dialog{width:min(720px,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);color:var(--ink);box-shadow:0 16px 44px #132e2940}
+.walkthrough-dialog,.tools-grid{overflow-wrap:anywhere}
+.walkthrough-dialog::backdrop{background:#142e29a0}
+.walkthrough-dialog [hidden]{display:none}
+.walkthrough-header{display:flex;justify-content:space-between;gap:.7rem;align-items:start}
+.walkthrough-progress{color:var(--muted);font-size:.85rem}
+.walkthrough-dialog .field{margin-top:.7rem}
+.walkthrough-dialog .tip-list{font-size:.96rem}
+.walkthrough-dialog .tip-list li+li{margin-top:.52rem}
+#walkthrough-body{margin-top:1rem}
+#walkthrough-step-title{font-size:1.22rem;margin-bottom:.45rem}
+.walkthrough-submissions{background:#edf5ed;border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;margin:.65rem 0 .85rem}
+.walkthrough-submissions h4{margin:.1rem 0 .35rem}
+.submission-files{padding-left:1.2rem;margin:.3rem 0;display:grid;gap:.45rem;font-size:.92rem}
+.submission-files p{margin:0}
+.walkthrough-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.85rem;padding-top:.8rem;border-top:1px solid var(--line)}
 @media(max-width:620px){.exemplar-pair,.assessment-cards,.details-panel{grid-template-columns:1fr}.student-landing .hero-emblem{display:none}.student-landing.hero.landing{grid-template-columns:1fr}}
 @media print{@page{size:letter;margin:16mm}body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}.topbar,.shell,.skip,dialog{display:none!important}.print-only{display:block}.print-only h1{font-size:24pt;margin-bottom:6pt}.print-only h2{font-size:14pt;margin:12pt 0 4pt;border-bottom:1px solid #888;break-after:avoid}.print-only h3,.print-only dt{font-weight:bold;break-after:avoid}.print-only dd{margin:0 0 6pt;white-space:pre-wrap;overflow-wrap:anywhere}.print-only p,.print-only li{overflow-wrap:anywhere}.print-only li{margin-bottom:3pt}.print-only .record-item{break-inside:avoid}.print-only a{color:black;text-decoration:none}}
 </style>
@@ -68,12 +84,25 @@
 <a class="skip" href="#main">Skip to current step</a>
 <header class="topbar"><div class="topinside">
 <button class="brand" type="button" data-go="0"><img class="brand-logo" src="./assets/faith-in-action-logo.webp" width="44" height="44" alt=""><span><strong>Faith in Action</strong><small>HRE4O1 • Culminating planner</small></span></button>
-<div class="top-actions"><span class="save" id="save-message" role="status">Saved on this browser</span><button class="btn" type="button" data-go="12">Save &amp; print</button></div>
+<div class="top-actions"><span class="save" id="save-message" role="status">Saved on this browser</span><button class="btn" type="button" data-walkthrough-open>Walkthrough</button><button class="btn" type="button" data-go="12">Save &amp; print</button></div>
 </div></header>
 <div class="shell">
 <aside class="rail"><div class="rail-label"><span class="caps">Your project</span><span id="count" class="save-count"></span></div><progress id="progress" aria-label="Project progress" max="12" value="0"></progress><nav id="nav" aria-label="Project steps"></nav></aside>
 <div><div id="mobile-nav" class="mobile-nav"></div><main id="main" tabindex="-1"></main><div id="status" class="status" role="status" aria-live="polite"></div></div>
 </div>
+<dialog id="walkthrough" class="panel walkthrough-dialog" aria-labelledby="walkthrough-title">
+  <div class="walkthrough-header">
+    <div><h2 id="walkthrough-title">Student walkthrough</h2><p class="walkthrough-progress" id="walkthrough-progress" role="status"></p></div>
+    <button type="button" class="btn" data-walkthrough-close>Close</button>
+  </div>
+  <div class="field"><label for="walkthrough-select">Jump to a walkthrough step</label><select id="walkthrough-select"></select></div>
+  <div id="walkthrough-body"></div>
+  <div class="walkthrough-footer">
+    <button id="walkthrough-back" type="button" class="btn" data-walkthrough-offset="-1">Previous step</button>
+    <button id="walkthrough-next" type="button" class="btn primary" data-walkthrough-offset="1">Next step</button>
+    <button id="walkthrough-done" type="button" class="btn primary" data-walkthrough-close hidden>Back to the planner</button>
+  </div>
+</dialog>
 <div class="print-only" id="record"></div>
 <noscript><p class="panel">Turn on JavaScript to use the planner.</p></noscript>
 <script>
@@ -527,6 +556,109 @@ const assignmentSlides = [
   'List the sources you used and credit borrowed visuals.'
 ];
 
+const submissionFiles = [
+  ['Your completed planning PDF','This is your rough work from the website. It includes your research log, notes for all eight slides and checklists.'],
+  ['Your finished eight-slide presentation','Submit your PowerPoint file or your Canva presentation in the format your teacher asks for. If you hand in a Canva link, check that your teacher can open it.']
+];
+
+const submissionSteps = [
+  'In this planner, open “Save & print,” then select “Print or save PDF.” Choose “Save as PDF” or “Microsoft Print to PDF” as the printer or destination.',
+  'Save the file as LastName_FaithInAction_Planning.pdf. Replace LastName with your own last name. Open the saved PDF and look for your name, source log and all eight slide plans.',
+  'In your course LMS, open the Faith in Action culminating task dropbox. Attach your planning PDF and add your finished PowerPoint or Canva presentation.',
+  'Check that both items are there, submit, and confirm the dropbox shows your submission.'
+];
+
+function renderSubmissionFiles() {
+  return `<ul class="submission-files">${submissionFiles.map(([title,detail])=>`<li><strong>${esc(title)}</strong><p>${esc(detail)}</p></li>`).join('')}</ul>`;
+}
+
+const walkthroughSteps = [
+  {
+    title:'Set up your planner',
+    actions:[
+      'In “Start here,” read “Your assignment” and “How you’ll be assessed.” Under “Exemplars,” pick a slide number to compare the Level 1 and Level 4 examples.',
+      'In “Start your planner,” type your name, select your class period and choose PowerPoint or Canva.',
+      'Keep using this browser to continue your work. If you need to switch devices, use “Save & print” to download a backup, then choose “Restore backup” on the other device.'
+    ],
+    stage:0, anchor:'project-details-heading', button:'Open planner details'
+  },
+  {
+    title:'Choose one topic',
+    actions:[
+      'Open “Choose a topic.” Search by keyword or use “Filter by issue.” Read the question under each topic to see what you could focus on.',
+      'Choose one Canadian issue you can explain using a recent example and connect to teenagers. Use the question under your topic to guide your research.',
+      'Select “Choose topic” on the card. The planner will open “Research and sources” and show a source bank for your choice.'
+    ],
+    stage:1, button:'Open topic choices'
+  },
+  {
+    title:'Find and log your evidence',
+    actions:[
+      'In “Research and sources,” start with “Evidence and context” in your source bank. Open a source and find one dated fact that helps answer your topic question.',
+      'Select “Log this source” or “+ Add a source.” Record the title and publisher, direct link, date and what you learned in your own words. Complete at least one entry for a dated Canadian source.',
+      'Keep track of where you found the organization, Scripture and Church teaching you use. You will need those details for your references on Slide 8.'
+    ],
+    stage:2, button:'Open research and sources'
+  },
+  {
+    title:'Plan and build all eight slides',
+    actions:[
+      'Under “Slide planner,” open “Cover” and work through to “References.” Fill in each field under “Write your rough notes” using short notes in your own words.',
+      'Compare your notes with “Check your rough plan.” Tick each item your notes include, then choose “Next slide.”',
+      'Open PowerPoint or Canva separately. Use “Put it on the slide” to turn each plan into a finished slide. Create your original campaign piece and include at least three meaningful visuals across the deck, counting that piece.'
+    ],
+    stage:3, button:'Open Slide 1'
+  },
+  {
+    title:'Check your plan and presentation',
+    actions:[
+      'Open “Final check.” Look under “Requirements.” Select “Open” beside any item marked “To do” and complete the missing work.',
+      'Open the eight slides you built in PowerPoint or Canva. Use “Check your finished PowerPoint or Canva” to review what your teacher will see.',
+      'Check that Slide 8 lists each source you used and credits any visuals you borrowed. Use the rubric and the Level 4 exemplars if a connection or action still feels too general.'
+    ],
+    stage:11, button:'Open final check'
+  },
+  {
+    title:'Save and submit both items',
+    actions:submissionSteps,
+    stage:12, button:'Open Save & print'
+  }
+];
+
+let walkthroughPage = 0;
+
+function renderWalkthrough() {
+  const step = walkthroughSteps[walkthroughPage];
+  const last = walkthroughPage===walkthroughSteps.length-1;
+  $('walkthrough-progress').textContent = `Step ${walkthroughPage+1} of ${walkthroughSteps.length}`;
+  $('walkthrough-select').value = String(walkthroughPage);
+  $('walkthrough-body').innerHTML = `<h3 id="walkthrough-step-title" tabindex="-1">${esc(step.title)}</h3>
+    ${walkthroughPage===0||last?`<div class="walkthrough-submissions"><h4>Submit these two items in the LMS</h4>${renderSubmissionFiles()}</div>`:''}
+    ${tipList(step.actions)}
+    ${walkthroughPage===3?`<details><summary>See what goes on each of the eight slides</summary>
+      <ol class="assignment-steps">${assignmentSlides.map((text,index)=>`<li><strong>${esc(slides[index].name)}.</strong> ${esc(text)}</li>`).join('')}</ol>
+    </details>`:''}
+    ${last?'<p class="callout">Keep the JSON backup for restoring your notes. Hand in the planning PDF and your presentation.</p>':''}
+    <div class="buttons subheading"><button class="btn" type="button" data-walkthrough-go>${esc(step.button)}</button></div>`;
+  $('walkthrough-back').disabled = walkthroughPage===0;
+  $('walkthrough-next').hidden = last;
+  $('walkthrough-done').hidden = !last;
+}
+
+function setWalkthroughPage(index, focusHeading=false) {
+  if (!Number.isInteger(index)||!walkthroughSteps[index]) return;
+  walkthroughPage = index;
+  renderWalkthrough();
+  if (focusHeading) $('walkthrough-step-title').focus();
+}
+
+function openWalkthrough(index=walkthroughPage) {
+  setWalkthroughPage(index);
+  const dialog = $('walkthrough');
+  if (!dialog.open) dialog.showModal();
+  $('walkthrough-step-title').focus();
+}
+
 const exemplarAnalysis = [
   {
     focus:'Communication',
@@ -862,14 +994,14 @@ function renderStart() {
   const resume = complete.every(Boolean)?11:next;
   return `<section class="hero landing student-landing"><div class="hero-copy"><span class="caps">HRE4O1 • Grade 12 Open Religion</span>
     <h1>Faith in Action</h1><p>Plan and build a campaign that helps Canadian teens understand a justice issue and do something about it.</p>
-    <div class="buttons"><a class="btn primary" href="#assignment">Read the assignment</a><a class="btn hero-link" href="#project-details">Go to your planner</a></div></div>
+    <div class="buttons"><button class="btn primary" type="button" data-walkthrough-open="0">Start the walkthrough</button><a class="btn hero-link" href="#assignment">Read the assignment</a><a class="btn hero-link" href="#project-details">Go to your planner</a></div></div>
     <div class="hero-emblem" aria-hidden="true"><img src="./assets/faith-in-action-logo.webp" width="112" height="112" alt=""></div></section>
   <nav class="guide-links" aria-label="Assignment guide">
     <a href="#assignment">Assignment</a><a href="#assessment">Assessment</a><a href="#exemplars">Exemplars</a><a href="#project-details">Your planner</a>
   </nav>
   <div class="content student-guide">${renderAssignment()}${renderAssessment()}${renderExemplars()}
     <section id="project-details" class="panel guide-section details-panel" aria-labelledby="project-details-heading"><div>
-      <h2 id="project-details-heading">Start your planner</h2><p>These details appear on your planning PDF.</p>
+      <h2 id="project-details-heading" tabindex="-1">Start your planner</h2><p>These details appear on your planning PDF.</p>
       ${formField(field('student','Name','','text'),'student',state.student,'identity')}
       <div class="field-row">${formField(field('period','Class period','','select',periods),'period',state.period,'identity')}
       ${formField(field('tool','Presentation tool','','select',['PowerPoint','Canva']),'tool',state.tool,'identity')}</div>
@@ -1030,12 +1162,9 @@ function renderTools() {
     + `<div class="content split"><section class="panel tools-grid"><div><h2>Planning record</h2><p>This PDF is your rough work. It includes your source log, all eight slide plans and your checklists.</p></div>
       <div class="buttons">${action('print','Print or save PDF','primary')}${goButton(11,'Return to final check')}</div>
       <div><h2>Submit both items through the LMS</h2>
-      ${tipList([
-        'Choose “Print or save PDF.” Set the print destination to Save as PDF or Microsoft Print to PDF. Save it as LastName_FaithInAction_Planning.pdf, using your own last name.',
-        'Open the PDF and check that your research and your eight slide plans appear.',
-        'Open the culminating task dropbox. Attach the planning PDF and submit your PowerPoint file or Canva presentation as directed by your teacher. If you submit a Canva link, check that your teacher has viewing access.',
-        'Before you submit, check that both items are included.'
-      ])}</div>
+      ${renderSubmissionFiles()}
+      ${tipList(submissionSteps)}
+      </div>
     </section><section class="panel subtle tools-grid">
       <div><h2>Keep working later</h2><p>Keep your backup file somewhere only you can access. On a different device, open this planner and choose Restore backup.</p></div>
       <div class="buttons">${action('backup','Download backup')}${action('import','Restore backup')}</div>
@@ -1207,6 +1336,7 @@ document.addEventListener('input',event => {
 
 document.addEventListener('change', async event => {
   const target = event.target;
+  if (target.id==='walkthrough-select') {setWalkthroughPage(Number(target.value));return;}
   if (target.id==='exemplar-slide') {setExemplarSlide(Number(target.value));return;}
   if (target.id==='step-menu') {go(Number(target.value));return;}
   if (target.id==='topic-group') {groupFilter=target.value;drawTopics();return;}
@@ -1239,6 +1369,25 @@ document.addEventListener('change', async event => {
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.walkthroughOpen!==undefined) {
+    openWalkthrough(button.dataset.walkthroughOpen===''?undefined:Number(button.dataset.walkthroughOpen));
+    return;
+  }
+  if (button.hasAttribute('data-walkthrough-close')) {$('walkthrough').close();return;}
+  if (button.dataset.walkthroughOffset) {
+    setWalkthroughPage(walkthroughPage+Number(button.dataset.walkthroughOffset),true);
+    return;
+  }
+  if (button.dataset.walkthroughGo!==undefined) {
+    const {stage,anchor} = walkthroughSteps[walkthroughPage];
+    $('walkthrough').close();
+    go(stage);
+    if (anchor) {
+      $(anchor).focus({preventScroll:true});
+      $(anchor).scrollIntoView({block:'center'});
+    }
+    return;
+  }
   if (button.dataset.exemplarOffset) {setExemplarSlide(exemplarSlide+Number(button.dataset.exemplarOffset));return;}
   if (button.dataset.go!==undefined) {go(Number(button.dataset.go));return;}
   if (button.dataset.topic) {chooseTopic(button.dataset.topic);return;}
@@ -1280,10 +1429,19 @@ document.addEventListener('click', event => {
   if (Object.hasOwn(handlers,button.dataset.action)) handlers[button.dataset.action]();
 });
 window.addEventListener('beforeprint',prepareRecord);
+const walkthrough = $('walkthrough');
+$('walkthrough-select').innerHTML = walkthroughSteps.map(({title},index)=>`<option value="${index}">${index+1}. ${esc(title)}</option>`).join('');
+walkthrough.addEventListener('close',()=>{
+  if (location.hash==='#walkthrough') history.replaceState(null,'',location.pathname+location.search);
+});
+window.addEventListener('hashchange',()=>{
+  if (location.hash==='#walkthrough') openWalkthrough(0);
+});
 const openExemplars = location.hash==='#exemplars';
 if (openExemplars) state.step = 0;
 render();
 if (openExemplars) $('exemplars').scrollIntoView();
+if (location.hash==='#walkthrough') openWalkthrough(0);
 
 </script>
 </body>
